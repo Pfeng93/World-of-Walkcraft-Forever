@@ -31,6 +31,8 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://tsfpzvwskrzpvipmihwd.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_Zhp0sJ7NqlgQ3nPt4yvo2w_cJyYCQI4
+      - name: Set Pages entry point
+        run: cp dist/app.html dist/index.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
