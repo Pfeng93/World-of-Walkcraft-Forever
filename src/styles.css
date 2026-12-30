@@ -28,3 +28,5 @@
 .hero-text-profile h3{margin:0 0 8px;color:#e3c48b;font-family:Cinzel,Georgia,serif;font-variant:small-caps;letter-spacing:.8px}.hero-text-profile p{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#e8dfd0}.hero-text-profile .hero-description{margin-bottom:0}
 
 .hero-identity-line{font-size:13px!important;line-height:1.5;text-align:center}
+
+.character-identity-line{display:block;margin:0 0 10px;font-family:Cinzel,Georgia,serif;font-variant:normal;text-transform:none;letter-spacing:1px;color:#e3c48b!important;font-weight:600;font-size:13px}
