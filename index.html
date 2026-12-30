@@ -1,15 +1,38 @@
 <!doctype html>
 <html lang="de">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="refresh" content="0; url=./dist/app.html" />
-  <title>World of Walkcraft Forever</title>
-  <script>location.replace(new URL("./dist/app.html", location.href).href);</script>
-</head>
-<body style="background:#14110e;color:#eee2ca;font-family:system-ui;text-align:center;padding:15vh 1rem">
-  <h1>World of Walkcraft Forever</h1>
-  <p>Die Anwendung wird geöffnet …</p>
-  <p><a href="./dist/app.html" style="color:#e9d4a5">Hier klicken, falls die Weiterleitung nicht startet.</a></p>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17130f" />
+    <meta name="color-scheme" content="dark" />
+    <title>World of Walkcraft Forever</title>
+    <style>
+      html,body{min-height:100%;margin:0;background:#14110e;color:#eee2ca;font-family:system-ui,sans-serif}
+      #root{min-height:100vh}
+      .startup-message{max-width:620px;margin:15vh auto;padding:24px;text-align:center}
+      .startup-message h1{color:#e9d4a5}
+      .startup-message p{color:#c7b99f;line-height:1.6}
+    </style>
+    <script type="module" crossorigin src="./assets/app-Bcf6TmqI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/app-BsBsxsZA.css">
+  </head>
+  <body>
+    <div id="root">
+      <main class="startup-message">
+        <h1>World of Walkcraft Forever</h1>
+        <p>Die Anwendung wird geladen. Falls diese Meldung stehen bleibt, konnten die App-Dateien nicht gestartet werden.</p>
+      </main>
+    </div>
+    <script>
+      (function () {
+        function showError(message) {
+          var root = document.getElementById("root");
+          if (!root) return;
+          root.innerHTML = '<main class="startup-message"><h1>World of Walkcraft Forever</h1><p>Die Anwendung konnte nicht gestartet werden.</p><p style="color:#e6a18b;overflow-wrap:anywhere">' + String(message).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }) + '</p><p>Bitte lade die Seite erneut. Der Fehler wurde sichtbar gemacht, damit wir ihn gezielt beheben können.</p></main>';
+        }
+        window.addEventListener("error", function (event) { showError(event.message || "Fehler beim Laden einer App-Datei: " + (event.filename || "unbekannte Datei")); });
+        window.addEventListener("unhandledrejection", function (event) { showError(event.reason && (event.reason.message || event.reason) || "Unbehandelter Anwendungsfehler"); });
+      })();
+    </script>
+  </body>
 </html>
