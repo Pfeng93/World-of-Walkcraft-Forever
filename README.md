@@ -1,14 +1,26 @@
 # World of Walkcraft Forever
 
-A classic fantasy step-counter RPG built with React, TypeScript, Vite and Supabase.
+Ein klassisches Fantasy-Schrittzähler-RPG mit React, TypeScript, Vite und Supabase.
 
-## Setup
+## Lokal starten
 
-1. Install Node.js 20 or newer.
-2. Run `npm install`.
-3. Copy `.env.example` to `.env` and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
-4. Run `npm run dev`.
+1. Node.js 20 oder neuer installieren.
+2. `npm install` ausführen.
+3. `.env.example` nach `.env` kopieren.
+4. `npm run dev` starten.
 
-## Notes
+## Bereits angebundene Spielfunktionen
 
-The Supabase backend is provisioned separately. Never put a Supabase service-role key in the browser. The race/class seed data and XP table should be verified against current WoW Forever sources before public release.
+- Supabase-Registrierung und Anmeldung
+- Charaktererstellung mit den gespeicherten Rassen-/Klassenoptionen
+- Manuelle Schrittgutschrift und XP-Fortschritt
+- Inventar, Ausrüsten, Ablegen und Verkaufen
+- Truhen öffnen
+- Dungeons und Raids starten
+- Charakteravatar hochladen
+
+## Sicherheit und offene Prüfungen
+
+Im Browser wird ausschließlich der öffentliche Supabase Publishable Key verwendet. Niemals einen Service-Role-Key in Frontend-Code oder öffentliche Umgebungsvariablen eintragen.
+
+Die Seed-Daten der Rassen-/Klassenkombinationen und die XP-Tabelle müssen vor Veröffentlichung gegen aktuelle WoW-Forever-Quellen geprüft werden. Der Produktions-Build wurde noch nicht erfolgreich ausgeführt.
