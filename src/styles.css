@@ -24,3 +24,5 @@
 .character-text-fields textarea{width:100%;resize:vertical;min-height:76px;padding:12px;margin:0;background:#130f0b;border:1px solid #5b4933;border-radius:5px;color:#fff;font:14px/1.6 Inter,system-ui,sans-serif}
 .character-text-fields textarea:focus{outline:1px solid #c49a58;border-color:#c49a58}
 .character-text-fields button{justify-self:start;margin-top:5px}
+
+.hero-text-profile h3{margin:0 0 8px;color:#e3c48b;font-family:Cinzel,Georgia,serif;font-variant:small-caps;letter-spacing:.8px}.hero-text-profile p{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#e8dfd0}.hero-text-profile .hero-description{margin-bottom:0}
