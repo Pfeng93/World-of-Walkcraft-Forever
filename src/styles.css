@@ -30,3 +30,5 @@
 .hero-identity-line{font-size:13px!important;line-height:1.5;text-align:center}
 
 .character-identity-line{display:block;margin:0 0 10px;font-family:Cinzel,Georgia,serif;font-variant:normal;text-transform:none;letter-spacing:1px;color:#e3c48b!important;font-weight:600;font-size:13px}
+
+.discord-link{display:inline-flex;align-items:center;gap:10px;margin-top:30px;padding:12px 20px;border:1px solid #7289da;border-radius:6px;background:#232b45;color:#eef1ff;text-decoration:none;font-weight:700;letter-spacing:.3px;transition:background .2s,border-color .2s}.discord-link:hover{background:#303d68;border-color:#aab8ff}.discord-link span{font-size:18px;line-height:1}
