@@ -16,3 +16,11 @@
 .public-hero-profile .character-portrait{margin:0 auto 8px}
 .public-hero-profile .character-portrait img{width:100%;height:100%;object-fit:cover}
 @media(max-width:520px){.public-hero-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.public-hero-card{min-height:165px;padding:14px 8px}}
+
+/* Character identity and editable profile text */
+.char-info .eyebrow,.character-identity{font-family:Cinzel,Georgia,serif;font-variant:small-caps;letter-spacing:1.2px;color:#e3c48b!important;font-weight:600}
+.character-text-fields{display:grid;gap:9px;margin-top:18px;padding:16px;border:1px solid #58442e;border-radius:7px;background:#19140f}
+.character-text-fields label{font:600 14px Cinzel,Georgia,serif;letter-spacing:.8px;color:#e3c48b}
+.character-text-fields textarea{width:100%;resize:vertical;min-height:76px;padding:12px;margin:0;background:#130f0b;border:1px solid #5b4933;border-radius:5px;color:#fff;font:14px/1.6 Inter,system-ui,sans-serif}
+.character-text-fields textarea:focus{outline:1px solid #c49a58;border-color:#c49a58}
+.character-text-fields button{justify-self:start;margin-top:5px}
