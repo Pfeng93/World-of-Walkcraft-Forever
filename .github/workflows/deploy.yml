@@ -1,4 +1,4 @@
-name: Build and deploy website
+name: Build website for GitHub Pages
 
 on:
   push:
@@ -7,12 +7,6 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
   build:
@@ -31,32 +25,17 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://tsfpzvwskrzpvipmihwd.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_Zhp0sJ7NqlgQ3nPt4yvo2w_cJyYCQI4
-      - name: Set Pages entry point
-        run: cp dist/app.html dist/index.html
-      - name: Publish built files for branch-based Pages
+      - name: Publish compiled app to Pages branch root
         run: |
-          touch dist/.nojekyll
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          test -f dist/app.html
           cp dist/app.html index.html
           rm -rf assets
           cp -R dist/assets ./assets
-          git add dist index.html assets
+          touch .nojekyll
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add index.html assets .nojekyll
           if ! git diff --cached --quiet; then
-            git commit -m "Publish compiled site [skip ci]"
+            git commit -m "Publish compiled website [skip ci]"
             git push origin HEAD:main
           fi
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
