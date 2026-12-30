@@ -1,34 +1,74 @@
-import { useEffect, useState } from "react";
-import { Footprints, Shield, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Footprints, Shield, Sparkles, Backpack, Swords, LogOut, Plus, Gift, UserRound, RefreshCw, Camera, CheckCircle2 } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
+type Character = { id:string; name:string; race_key:string; class_key:string; faction:string; level:number; total_xp:number; step_balance:number; lifetime_steps:number; avatar_path:string|null };
+type RaceOption = { id:number; race_key:string; race_name:string; class_key:string; class_name:string; faction:string; is_new_combination:boolean };
+type Item = { id:number; name:string; description:string; rarity:string; equip_slot:string; min_level:number; vendor_value:number; is_humorous:boolean };
+type InventoryRow = { id:string; item_id:number; is_equipped:boolean; equip_slot:string|null; items:Item };
+type Chest = { id:string; chest_type:string; source_name:string|null; item_count:number; created_at:string };
+type Dungeon = { id:number; name:string; min_level:number; max_level:number; description:string; dungeon_bosses:{id:number;name:string;boss_order:number;steps_required:number}[] };
+type Raid = { id:number; name:string; min_level:number; description:string; raid_bosses:{id:number;name:string;boss_order:number;steps_required:number}[] };
+type Tab = "overview"|"inventory"|"adventure"|"chests";
+
+const rarityLabel:Record<string,string> = { common:"Gewöhnlich", uncommon:"Ungewöhnlich", rare:"Selten", epic:"Episch", legendary:"Legendär" };
+const slotLabel:Record<string,string> = { head:"Kopf",neck:"Hals",shoulder:"Schultern",back:"Rücken",chest:"Brust",shirt:"Hemd",tabard:"Wappenrock",wrist:"Handgelenke",hands:"Hände",waist:"Taille",legs:"Beine",feet:"Füße",ring:"Ring",ring_1:"Ring 1",ring_2:"Ring 2",trinket:"Schmuck",trinket_1:"Schmuck 1",trinket_2:"Schmuck 2",one_hand:"Waffe",two_hand:"Zweihandwaffe",off_hand:"Nebenhand",ranged:"Distanzwaffe" };
+
 export default function App() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("Willkommen in Azeroth – Schritt für Schritt.");
-  const [session, setSession] = useState<any>(null);
-  useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
-    return () => data.subscription.unsubscribe();
-  }, []);
-  async function signIn() {
-    if (!supabase) return setMessage("Bitte zuerst die Supabase-Umgebungsvariablen eintragen.");
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    setMessage(error?.message ?? "Erfolgreich angemeldet.");
-  }
-  async function signUp() {
-    if (!supabase) return setMessage("Bitte zuerst die Supabase-Umgebungsvariablen eintragen.");
-    const { error } = await supabase.auth.signUp({ email, password });
-    setMessage(error?.message ?? "Registrierung gestartet – bitte E-Mail prüfen.");
-  }
-  return <main className="shell">
-    <header><div className="crest">W</div><div><p className="eyebrow">DAS ABENTEUER BEGINNT ZU FUSS</p><h1>World of <em>Walkcraft</em> Forever</h1></div></header>
-    <section className="hero"><p className="eyebrow">CLASSIC ARMORY · WALK TO LEVEL</p><h2>Jeder Schritt erzählt eine Geschichte.</h2><p>Sammle Schritte, gewinne Erfahrung, rüste deinen Helden aus und stelle dich den Bossen der alten Welt.</p>
-      <div className="features"><article><Footprints/><b>Schritte sammeln</b><span>Dein Weg wird zu Erfahrung.</span></article><article><Shield/><b>Helden ausrüsten</b><span>Finde Beute und verbessere dein Gear.</span></article><article><Sparkles/><b>Abenteuer erleben</b><span>Dungeons, Raids und Erfolge.</span></article></div>
-    </section>
-    <section className="login"><h2>{session ? "Du bist angemeldet" : "Dein Abenteuer wartet"}</h2>{session ? <><p>{session.user.email}</p><button onClick={() => supabase?.auth.signOut()}>Abmelden</button></> : <><input type="email" placeholder="E-Mail" value={email} onChange={e => setEmail(e.target.value)}/><input type="password" placeholder="Passwort" value={password} onChange={e => setPassword(e.target.value)}/><div className="actions"><button onClick={signIn}>Anmelden</button><button className="secondary" onClick={signUp}>Konto erstellen</button></div></>}<small>{message}</small></section>
-    <footer>WORLD OF WALKCRAFT FOREVER · COMMUNITY FAN PROJECT</footer>
+  const [email,setEmail]=useState(""); const [password,setPassword]=useState("");
+  const [session,setSession]=useState<any>(null); const [busy,setBusy]=useState(false); const [message,setMessage]=useState("");
+  const [character,setCharacter]=useState<Character|null>(null); const [options,setOptions]=useState<RaceOption[]>([]);
+  const [name,setName]=useState(""); const [raceChoice,setRaceChoice]=useState("");
+  const [steps,setSteps]=useState("1000"); const [tab,setTab]=useState<Tab>("overview");
+  const [inventory,setInventory]=useState<InventoryRow[]>([]); const [chests,setChests]=useState<Chest[]>([]);
+  const [dungeons,setDungeons]=useState<Dungeon[]>([]); const [raids,setRaids]=useState<Raid[]>([]);
+  const [activity,setActivity]=useState<any>(null); const [xpRows,setXpRows]=useState<{level:number;cumulative_xp:number}[]>([]);
+  const [loot,setLoot]=useState<any[]>([]); const [avatarUrl,setAvatarUrl]=useState("");
+
+  useEffect(()=>{ if(!supabase)return; supabase.auth.getSession().then(({data})=>setSession(data.session)); const {data}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s)); return ()=>data.subscription.unsubscribe(); },[]);
+  const load=useCallback(async()=>{
+    if(!supabase||!session?.user?.id)return;
+    const [c,o,x,d,r]=await Promise.all([
+      supabase.from("characters").select("*").eq("user_id",session.user.id).order("created_at",{ascending:true}).limit(1).maybeSingle(),
+      supabase.from("race_class_options").select("*").order("race_name"),
+      supabase.from("xp_levels").select("level,cumulative_xp").order("level"),
+      supabase.from("dungeons").select("*,dungeon_bosses(*)").eq("is_active",true).order("min_level"),
+      supabase.from("raids").select("*,raid_bosses(*)").eq("is_active",true).order("name")
+    ]);
+    if(o.data)setOptions(o.data as RaceOption[]); if(x.data)setXpRows(x.data as any); if(d.data)setDungeons(d.data as any); if(r.data)setRaids(r.data as any);
+    if(c.data){setCharacter(c.data as Character); if(c.data.avatar_path){const {data}=supabase.storage.from("character-avatars").getPublicUrl(c.data.avatar_path);setAvatarUrl(data.publicUrl);}
+      const [i,ch,a]=await Promise.all([
+        supabase.from("character_inventory").select("id,item_id,is_equipped,equip_slot,items(*)").eq("character_id",c.data.id).is("sold_at",null).order("obtained_at",{ascending:false}),
+        supabase.from("chests").select("*").eq("character_id",c.data.id).is("opened_at",null).order("created_at",{ascending:false}),
+        supabase.from("character_activities").select("*").eq("character_id",c.data.id).maybeSingle()
+      ]);
+      if(i.data)setInventory(i.data as any); if(ch.data)setChests(ch.data as Chest[]); if(a.data)setActivity(a.data);
+    } else {setCharacter(null);}
+  },[session]);
+  useEffect(()=>{load();},[load]);
+  const nextLevel=useMemo(()=>xpRows.find(x=>x.level===Math.min(60,(character?.level??1)+1)),[xpRows,character]);
+  const currentLevel=useMemo(()=>xpRows.find(x=>x.level===(character?.level??1)),[xpRows,character]);
+  const progress=character&&character.level<60&&nextLevel&&currentLevel ? Math.max(0,Math.min(100,((character.total_xp-currentLevel.cumulative_xp)/(nextLevel.cumulative_xp-currentLevel.cumulative_xp))*100)) : 100;
+  const selectedOption=options.find(o=>String(o.id)===raceChoice);
+  async function auth(mode:"in"|"up"){ if(!supabase)return setMessage("Supabase ist noch nicht konfiguriert.");setBusy(true);const {error}=mode==="in"?await supabase.auth.signInWithPassword({email,password}):await supabase.auth.signUp({email,password});setMessage(error?.message??(mode==="in"?"Angemeldet.":"Registrierung angelegt – bitte ggf. E-Mail bestätigen."));setBusy(false); }
+  async function createCharacter(){if(!supabase||!selectedOption||!name.trim())return;setBusy(true);const {error}=await supabase.rpc("create_character",{p_name:name.trim(),p_race_key:selectedOption.race_key,p_class_key:selectedOption.class_key,p_faction:selectedOption.faction});setMessage(error?.message??"Dein Held wurde erschaffen.");await load();setBusy(false);}
+  async function addSteps(){if(!supabase||!character)return;const n=Number(steps);if(!Number.isInteger(n)||n<1||n>100000)return setMessage("Bitte 1 bis 100.000 Schritte eingeben.");setBusy(true);const {error}=await supabase.rpc("record_manual_steps",{p_character_id:character.id,p_steps:n});setMessage(error?.message??n.toLocaleString("de-DE")+" Schritte eingetragen.");await load();setBusy(false);}
+  async function openChest(chest:Chest){if(!supabase)return;setBusy(true);const {data,error}=await supabase.rpc("open_chest",{p_chest_id:chest.id});setLoot(Array.isArray(data)?data:[data].filter(Boolean));setMessage(error?.message??"Truhe geöffnet!");await load();setBusy(false);}
+  async function equip(row:InventoryRow){if(!supabase)return;setBusy(true);const {error}=await supabase.rpc(row.is_equipped?"unequip_item":"equip_item",{p_inventory_item_id:row.id});setMessage(error?.message??(row.is_equipped?"Gegenstand abgelegt.":"Gegenstand angelegt."));await load();setBusy(false);}
+  async function sell(row:InventoryRow){if(!supabase)return;setBusy(true);const {data,error}=await supabase.rpc("sell_item",{p_inventory_item_id:row.id});setMessage(error?.message??("Gegenstand verkauft. Bonus: "+JSON.stringify(data)));await load();setBusy(false);}
+  async function start(kind:"dungeon"|"raid",id:number){if(!supabase||!character)return;setBusy(true);const {error}=await supabase.rpc(kind==="dungeon"?"start_dungeon":"start_raid",kind==="dungeon"?{p_character_id:character.id,p_dungeon_id:id}:{p_character_id:character.id,p_raid_id:id});setMessage(error?.message??"Abenteuer gestartet!");await load();setBusy(false);}
+  async function uploadAvatar(file?:File){if(!supabase||!character||!file)return;setBusy(true);const path=character.id+"/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const {error}=await supabase.storage.from("character-avatars").upload(path,file,{upsert:true});if(!error){await supabase.rpc("set_character_avatar",{p_character_id:character.id,p_storage_path:path});const {data}=supabase.storage.from("character-avatars").getPublicUrl(path);setAvatarUrl(data.publicUrl);await load();}setMessage(error?.message??"Heldenbild aktualisiert.");setBusy(false);}
+  if(!supabase)return <main className="shell"><h1>World of Walkcraft Forever</h1><p>Bitte Supabase-Umgebungsvariablen setzen.</p></main>;
+  if(!session)return <main className="shell"><header><div className="crest">W</div><div><p className="eyebrow">DAS ABENTEUER BEGINNT ZU FUSS</p><h1>World of <em>Walkcraft</em> Forever</h1></div></header><section className="hero"><p className="eyebrow">CLASSIC ARMORY · WALK TO LEVEL</p><h2>Jeder Schritt erzählt eine Geschichte.</h2><p>Sammle Schritte, gewinne Erfahrung, rüste deinen Helden aus und stelle dich den Bossen der alten Welt.</p><div className="features"><article><Footprints/><b>Schritte sammeln</b><span>Dein Weg wird zu Erfahrung.</span></article><article><Shield/><b>Helden ausrüsten</b><span>Finde Beute und verbessere dein Gear.</span></article><article><Sparkles/><b>Abenteuer erleben</b><span>Dungeons, Raids und Erfolge.</span></article></div></section><section className="login"><h2>Dein Abenteuer wartet</h2><input type="email" placeholder="E-Mail" value={email} onChange={e=>setEmail(e.target.value)}/><input type="password" placeholder="Passwort" value={password} onChange={e=>setPassword(e.target.value)}/><div className="actions"><button disabled={busy} onClick={()=>auth("in")}>Anmelden</button><button disabled={busy} className="secondary" onClick={()=>auth("up")}>Konto erstellen</button></div><small>{message}</small></section></main>;
+  if(!character)return <main className="shell"><header><div className="crest">W</div><div><p className="eyebrow">HELDENERSCHAFFUNG</p><h1>Dein erstes Abenteuer</h1></div><button className="secondary" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> Abmelden</button></header><section className="login"><h2>Charakter erstellen</h2><label>Heldenname</label><input value={name} onChange={e=>setName(e.target.value)} placeholder="Dein Charaktername"/><label>Volk und Klasse</label><select value={raceChoice} onChange={e=>setRaceChoice(e.target.value)}><option value="">Bitte auswählen</option>{options.map(o=><option key={o.id} value={o.id}>{o.race_name} – {o.class_name} ({o.faction})</option>)}</select><button disabled={busy||!selectedOption||!name.trim()} onClick={createCharacter}><Plus size={16}/> Held erschaffen</button><small>{message}</small><p className="muted">Die aktuell hinterlegte Rassen-/Klassenliste muss vor Veröffentlichung noch gegen die offiziellen WoW-Forever-Angaben geprüft werden.</p></section></main>;
+  return <main className="shell"><header><div className="crest">W</div><div><p className="eyebrow">CLASSIC CHARACTER ARMORY</p><h1>World of <em>Walkcraft</em> Forever</h1></div><button className="secondary" onClick={()=>supabase.auth.signOut()}><LogOut size={16}/> Abmelden</button></header>
+    <section className="character-head"><div className="avatar">{avatarUrl?<img src={avatarUrl} alt="Heldenavatar"/>:<UserRound size={34}/>}<label className="upload"><Camera size={14}/><input type="file" accept="image/*" onChange={e=>uploadAvatar(e.target.files?.[0])}/></label></div><div className="char-info"><p className="eyebrow">{character.faction.toUpperCase()} · {character.race_key} · {character.class_key}</p><h2>{character.name}</h2><b>Level {character.level}</b><div className="xpbar"><i style={{width:progress+"%"}}/></div><small>{character.level>=60?"Maximallevel erreicht":(character.total_xp-(currentLevel?.cumulative_xp??0)).toLocaleString("de-DE")+" / "+((nextLevel?.cumulative_xp??0)-(currentLevel?.cumulative_xp??0)).toLocaleString("de-DE")+" XP"}</small></div></section>
+    <nav className="tabs">{(["overview","inventory","adventure","chests"] as Tab[]).map(t=><button key={t} className={tab===t?"active":"secondary"} onClick={()=>setTab(t)}>{t==="overview"?"Übersicht":t==="inventory"?"Inventar":t==="adventure"?"Abenteuer":"Truhen"}</button>)}<button className="secondary" onClick={load}><RefreshCw size={15}/> Aktualisieren</button></nav>
+    {tab==="overview"&&<><section className="stats"><article><Footprints/><b>{character.lifetime_steps.toLocaleString("de-DE")}</b><span>Lebenszeit-Schritte</span></article><article><Sparkles/><b>{character.total_xp.toLocaleString("de-DE")}</b><span>Gesamt-XP</span></article><article><Gift/><b>{chests.length}</b><span>Offene Truhen</span></article></section><section className="panel"><h2>Schritte eintragen</h2><p>1 Schritt = 10 Erfahrungspunkte. Trage deine Schritte ein, um deinen Helden aufzuleveln.</p><div className="actions"><input type="number" min="1" max="100000" value={steps} onChange={e=>setSteps(e.target.value)}/><button disabled={busy} onClick={addSteps}><Footprints size={16}/> Schritte gutschreiben</button></div></section><section className="panel"><h2>Aktives Abenteuer</h2>{activity?<p>{activity.activity_type==="dungeon"?"Dungeon":"Schlachtzug"} · Boss {activity.current_boss_order}/3 {activity.is_complete?"· abgeschlossen":""}</p>:<p className="muted">Du hast derzeit kein aktives Abenteuer. Wähle einen Dungeon oder Raid.</p>}</section></>}
+    {tab==="inventory"&&<section className="panel"><h2><Backpack size={20}/> Inventar ({inventory.length})</h2>{inventory.length===0?<p className="muted">Noch keine Gegenstände. Öffne Truhen, um Beute zu finden.</p>:<div className="item-list">{inventory.map(row=><article className={"item "+row.items.rarity} key={row.id}><div><b>{row.items.name}</b><small>{rarityLabel[row.items.rarity]??row.items.rarity} · {slotLabel[row.items.equip_slot]??row.items.equip_slot} · Stufe {row.items.min_level}</small><p>{row.items.description}</p></div><div className="item-actions"><button disabled={busy} onClick={()=>equip(row)}>{row.is_equipped?"Ablegen":"Anlegen"}</button>{!row.is_equipped&&<button className="secondary" disabled={busy} onClick={()=>sell(row)}>Verkaufen</button>}</div></article>)}</div>}</section>}
+    {tab==="chests"&&<section className="panel"><h2><Gift size={20}/> Deine Truhen ({chests.length})</h2>{chests.length===0?<p className="muted">Keine offenen Truhen. Levelaufstiege und Boss-Siege bringen neue Beute.</p>:chests.map(ch=><article className="chest" key={ch.id}><div><b>{ch.chest_type==="level_up"?"Levelaufstiegstruhe":ch.chest_type==="dungeon_boss"?"Dungeon-Boss-Truhe":ch.chest_type==="raid_boss"?"Raid-Boss-Truhe":"Endgame-Truhe"}</b><small>{ch.source_name??"Abenteuerbelohnung"} · {ch.item_count} Gegenstände</small></div><button disabled={busy} onClick={()=>openChest(ch)}><Gift size={15}/> Öffnen</button></article>)}</section>}
+    {tab==="adventure"&&<><section className="panel"><h2><Swords size={20}/> Dungeons</h2><div className="adventure-grid">{dungeons.map(d=><article className="adventure" key={d.id}><b>{d.name}</b><small>Level {d.min_level}–{d.max_level}</small><p>{d.description}</p><small>{d.dungeon_bosses?.length??0} Bosse</small><button disabled={busy||character.level<d.min_level} onClick={()=>start("dungeon",d.id)}>{character.level<d.min_level?"Noch gesperrt":"Dungeon starten"}</button></article>)}</div></section><section className="panel"><h2><Shield size={20}/> Raids</h2><div className="adventure-grid">{raids.map(r=><article className="adventure" key={r.id}><b>{r.name}</b><small>Level {r.min_level}</small><p>{r.description}</p><small>{r.raid_bosses?.length??0} Bosse</small><button disabled={busy||character.level<r.min_level} onClick={()=>start("raid",r.id)}>{character.level<r.min_level?"Noch gesperrt":"Raid starten"}</button></article>)}</div></section></>}
+    {loot.length>0&&<section className="panel loot"><h2><CheckCircle2 size={20}/> Beute erhalten</h2>{loot.map((x,i)=><p key={i}>{x.name??x.item_name??JSON.stringify(x)}</p>)}<button className="secondary" onClick={()=>setLoot([])}>Schließen</button></section>}
+    {message&&<p className="notice">{message}</p>}<footer>WORLD OF WALKCRAFT FOREVER · COMMUNITY FAN PROJECT</footer>
   </main>;
 }
