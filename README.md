@@ -17,6 +17,7 @@ Ein klassisches Fantasy-Schrittzähler-RPG mit React, TypeScript, Vite und Supab
 - Inventar, Ausrüsten, Ablegen und Verkaufen
 - Truhen öffnen
 - Dungeons und Raids starten
+- Live-Bossfortschritt mit Schrittbalken und Boss-Siegstatus
 - Charakteravatar hochladen
 
 ## Sicherheit und offene Prüfungen
