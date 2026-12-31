@@ -63,3 +63,7 @@
 .adventure-status { display:inline-block; width:fit-content; font-weight:700; }
 .adventure-status.active { color:#8ed6a0; }
 .adventure-status.inactive { color:#e7a0a0; }
+
+
+.adventure-admin-info { display:flex; flex-direction:column; gap:4px; }
+.adventure-admin-info small { color:#b9b2a3; }
