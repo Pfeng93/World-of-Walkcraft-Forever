@@ -57,3 +57,9 @@
   .adventure-admin-row { align-items:flex-start; flex-direction:column; }
   .adventure-admin-row .actions { width:100%; }
 }
+
+
+/* Clear availability status on player adventure cards */
+.adventure-status { display:inline-block; width:fit-content; font-weight:700; }
+.adventure-status.active { color:#8ed6a0; }
+.adventure-status.inactive { color:#e7a0a0; }
