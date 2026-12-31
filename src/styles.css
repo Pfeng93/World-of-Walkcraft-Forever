@@ -48,3 +48,12 @@
 .title-choice-list { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 18px; }
 .title-choice-list button { min-height:38px; }
 .character-title { margin:5px 0 10px; color:#e7c77b; font-weight:700; letter-spacing:.02em; }
+
+
+/* Admin controls for dungeon and raid availability */
+.adventure-admin-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid rgba(255,255,255,.1); }
+.adventure-admin-row .actions { display:flex; flex-wrap:wrap; gap:8px; }
+@media (max-width:640px) {
+  .adventure-admin-row { align-items:flex-start; flex-direction:column; }
+  .adventure-admin-row .actions { width:100%; }
+}
