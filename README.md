@@ -1,4 +1,4 @@
-# World of Walkcraft Forever
+# Wind of Walkaeron Forever
 
 Ein klassisches Fantasy-Schrittzähler-RPG mit React, TypeScript, Vite und Supabase.
 
