@@ -43,3 +43,8 @@
 .avatar-lightbox img { display: block; max-width: min(92vw, 900px); max-height: 82vh; width: auto; height: auto; object-fit: contain; border-radius: 12px; box-shadow: 0 18px 70px rgba(0,0,0,.55); }
 .avatar-lightbox p { margin: 0; color: #fff; font-weight: 700; }
 .avatar-lightbox-close { position: absolute; top: 14px; right: 18px; width: 42px; height: 42px; border: 0; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; font-size: 30px; line-height: 1; cursor: pointer; }
+
+/* Selectable character titles */
+.title-choice-list { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 18px; }
+.title-choice-list button { min-height:38px; }
+.character-title { margin:5px 0 10px; color:#e7c77b; font-weight:700; letter-spacing:.02em; }
