@@ -40,8 +40,8 @@ export default function App() {
       supabase.from("characters").select("*").eq("user_id",session.user.id).order("created_at",{ascending:true}).limit(1).maybeSingle(),
       supabase.from("race_class_options").select("*").order("race_name"),
       supabase.from("xp_levels").select("level,cumulative_xp").order("level"),
-      supabase.from("dungeons").select("*,dungeon_bosses(*)").order("min_level"),
-      supabase.from("raids").select("*,raid_bosses(*)").order("name")
+      supabase.from("dungeons").select("*,dungeon_bosses(*)").order("min_level",{ascending:true}).order("id",{ascending:true}),
+      supabase.from("raids").select("*,raid_bosses(*)").order("name",{ascending:true}).order("id",{ascending:true})
     ]);
     if(o.data)setOptions(o.data as RaceOption[]); if(x.data)setXpRows(x.data as any); if(d.data)setDungeons(d.data as any); if(r.data)setRaids(r.data as any);
     if(c.data){setCharacter(c.data as Character); setSpecialization(c.data.specialization??""); setCharacterDescription(c.data.character_description??""); if(c.data.avatar_path){const {data}=supabase!.storage.from("character-avatars").getPublicUrl(c.data.avatar_path);setAvatarUrl(data.publicUrl);}
