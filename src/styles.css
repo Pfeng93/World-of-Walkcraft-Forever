@@ -100,3 +100,28 @@
 .hero-faction>.public-hero-grid{margin-top:0}
 .hero-faction .public-hero-card{border-color:var(--faction-border);min-width:0;overflow-wrap:anywhere}
 .hero-faction .public-hero-card:hover,.hero-faction .public-hero-card:focus-visible{border-color:var(--faction-color)}
+
+/* Unified item cards: rarity, actual stats and equip restrictions */
+.item-card-details{width:100%;min-width:0;display:grid;gap:6px;--rarity:#d0c6b5;overflow-wrap:anywhere}
+.item-card-details.rarity-uncommon{--rarity:#82d078}
+.item-card-details.rarity-rare{--rarity:#78b8f5}
+.item-card-details.rarity-epic{--rarity:#c69af6}
+.item-card-details.rarity-legendary{--rarity:#ffb260}
+.item-card-details .item-card-name{display:block;color:var(--rarity);font-size:clamp(15px,2.1vw,18px);line-height:1.35;font-weight:700}
+.item-card-meta{color:#d2bd98;font-size:12px;line-height:1.5}
+.item-card-level{color:#b5aa99;font-size:12px}
+.item-card-stats{display:grid;gap:4px;padding-top:9px;margin-top:3px;border-top:1px solid #55432e;color:#eadac0;font-size:13px;font-variant-numeric:tabular-nums}
+.item-card-details .item-card-description{color:#b8ab94;font-size:12px;line-height:1.55;margin:5px 0 0}
+.item-card-value{color:#d5b77c;font-size:12px}
+.item-card-restriction{color:#f18a86;font-size:13px;line-height:1.45;border-top:1px solid #62403a;padding-top:8px;margin-top:3px}
+.item-list .item{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:17px;border-radius:9px;background:linear-gradient(145deg,#241c14,#17130f);min-width:0}
+.item-list .item-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.item-list .item-actions button{min-height:40px;font-size:13px}
+.item-list .item-actions button:disabled{opacity:.54;cursor:not-allowed;background:#2c2823;color:#b1a99e;border-color:#51483b}
+.equipment-slot.filled{background:linear-gradient(145deg,#241c14,#17130f);gap:10px}
+.equipment-slot .item-card-name{font-size:14px}
+.equipment-slot .item-card-details{gap:5px}
+.equipment-slot .item-card-description{font-size:11px}
+.equipment-slot .item-card-stats{font-size:12px}
+.equipment-slot button{width:100%;min-height:36px;margin-top:auto}
+@media(min-width:700px){.item-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}}
