@@ -91,3 +91,12 @@
   header>div{min-width:0;overflow-wrap:anywhere;}
   header>button{grid-column:1/-1;justify-self:end;margin-left:0;max-width:100%;}
 }
+
+/* Faction groups in the hero directory */
+.hero-factions{display:grid;gap:26px;margin-top:18px}
+.hero-faction{min-width:0;--faction-color:#8cbbef;--faction-border:#385c86}
+.hero-faction-horde{--faction-color:#e39183;--faction-border:#88473c}
+.hero-faction>h3{margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--faction-border);font:700 20px Cinzel,Georgia,serif;color:var(--faction-color)}
+.hero-faction>.public-hero-grid{margin-top:0}
+.hero-faction .public-hero-card{border-color:var(--faction-border);min-width:0;overflow-wrap:anywhere}
+.hero-faction .public-hero-card:hover,.hero-faction .public-hero-card:focus-visible{border-color:var(--faction-color)}
