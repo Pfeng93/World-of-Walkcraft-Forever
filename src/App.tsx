@@ -32,12 +32,15 @@ function equipRestriction(item:ItemDetails,character:Pick<Character,"class_key"|
   if(item.min_level!==undefined&&item.min_level>l)return "Benötigt Level "+item.min_level+".";
   return "";
 }
+const statLabel:Record<string,string> = {armor:"Rüstung",weapon_damage:"Waffenschaden",strength:"Stärke",agility:"Beweglichkeit",stamina:"Ausdauer",intellect:"Intelligenz",spirit:"Willenskraft",attack_power:"Angriffskraft",spell_power:"Zaubermacht",crit_rating:"Kritische Trefferwertung",haste_rating:"Tempo",block_rating:"Blockwertung"};
 function ItemCardDetails({item,restriction="",showValue=false}:{item:ItemDetails;restriction?:string;showValue?:boolean}){
+  const stats=Object.keys(statLabel).flatMap(key=>{const value=item.stats?.[key];return typeof value==="number"&&Number.isFinite(value)&&value!==0?[{key,value}]:[]});
   const type=item.armor_type?armorLabel[item.armor_type]:item.weapon_type?weaponLabel[item.weapon_type]:null;
   return <div className={"item-card-details rarity-"+item.rarity}>
     <b className="item-card-name">{item.name}</b>
     <div className="item-card-meta">{[rarityLabel[item.rarity]??item.rarity,slotLabel[item.equip_slot]??item.equip_slot,type].filter(Boolean).join(" · ")}</div>
     {item.min_level!==undefined&&<div className="item-card-level">Benötigt Level {item.min_level}</div>}
+    {stats.length>0&&<div className="item-card-stats">{stats.map(({key,value})=><span key={key}>{key==="armor"||key==="weapon_damage"?`${statLabel[key]}: ${value}`:`${value>0?"+":""}${value} ${statLabel[key]}`}</span>)}</div>}
     {item.description&&<p className="item-card-description">{item.description}</p>}
     {showValue&&item.vendor_value!==undefined&&<div className="item-card-value">Verkaufswert: {formatMoney(item.vendor_value)}</div>}
     {restriction&&<div className="item-card-restriction"><span aria-hidden="true">⚠</span> {restriction}</div>}
