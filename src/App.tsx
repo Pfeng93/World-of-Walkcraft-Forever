@@ -23,7 +23,6 @@ const slotLabel:Record<string,string> = { head:"Kopf",neck:"Hals",shoulder:"Schu
 const armorLabel:Record<string,string> = {cloth:"Stoff",leather:"Leder",mail:"Kette",plate:"Platte"};
 const weaponLabel:Record<string,string> = {dagger:"Dolch",one_hand_axe:"Einhandaxt",one_hand_mace:"Einhandstreitkolben",one_hand_sword:"Einhandschwert",staff:"Stab",two_hand_axe:"Zweihandaxt",two_hand_mace:"Zweihandstreitkolben",two_hand_sword:"Zweihandschwert",bow:"Bogen",crossbow:"Armbrust",firearm:"Schusswaffe",shield:"Schild"};
 const weaponProficiencies:Record<string,string[]> = {"warrior":["dagger","one_hand_axe","one_hand_mace","one_hand_sword","staff","two_hand_axe","two_hand_mace","two_hand_sword","bow","crossbow","firearm","shield"],"paladin":["one_hand_axe","one_hand_mace","one_hand_sword","two_hand_axe","two_hand_mace","two_hand_sword","shield"],"hunter":["dagger","one_hand_axe","one_hand_sword","staff","two_hand_axe","two_hand_sword","bow","crossbow","firearm"],"shaman":["dagger","one_hand_axe","one_hand_mace","staff","two_hand_axe","two_hand_mace","shield"],"druid":["dagger","one_hand_mace","staff","two_hand_mace"],"rogue":["dagger","one_hand_mace","one_hand_sword","bow","crossbow","firearm"],"mage":["dagger","one_hand_sword","staff"],"priest":["dagger","one_hand_mace","staff"],"warlock":["dagger","one_hand_sword","staff"]};
-const statLabel:Record<string,string> = {strength:"Stärke",agility:"Beweglichkeit",stamina:"Ausdauer",armor:"Rüstung",intellect:"Intelligenz",spirit:"Willenskraft"};
 function equipRestriction(item:ItemDetails,character:Pick<Character,"class_key"|"level">):string{
   const k=character.class_key, a=item.armor_type, l=character.level;
   if(item.class_restrictions?.length&&!item.class_restrictions.includes(k))return "Deine Klasse kann diesen Gegenstand nicht tragen.";
@@ -35,12 +34,10 @@ function equipRestriction(item:ItemDetails,character:Pick<Character,"class_key"|
 }
 function ItemCardDetails({item,restriction="",showValue=false}:{item:ItemDetails;restriction?:string;showValue?:boolean}){
   const type=item.armor_type?armorLabel[item.armor_type]:item.weapon_type?weaponLabel[item.weapon_type]:null;
-  const stats=Object.entries(item.stats??{}).filter(([,v])=>typeof v==="number"&&v!==0);
   return <div className={"item-card-details rarity-"+item.rarity}>
     <b className="item-card-name">{item.name}</b>
     <div className="item-card-meta">{[rarityLabel[item.rarity]??item.rarity,slotLabel[item.equip_slot]??item.equip_slot,type].filter(Boolean).join(" · ")}</div>
     {item.min_level!==undefined&&<div className="item-card-level">Benötigt Level {item.min_level}</div>}
-    {stats.length>0&&<div className="item-card-stats">{stats.map(([k,v])=><span key={k}>{v>0?"+":""}{v} {statLabel[k]??k}</span>)}</div>}
     {item.description&&<p className="item-card-description">{item.description}</p>}
     {showValue&&item.vendor_value!==undefined&&<div className="item-card-value">Verkaufswert: {formatMoney(item.vendor_value)}</div>}
     {restriction&&<div className="item-card-restriction"><span aria-hidden="true">⚠</span> {restriction}</div>}
