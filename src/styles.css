@@ -82,5 +82,5 @@
 .news-card-content p{margin:0;color:#c9bba4;white-space:pre-wrap;line-height:1.65}
 @media(max-width:600px){.news-card-content{grid-template-columns:1fr}.news-card-content img{height:170px}}
 
-.site-logo{width:76px;height:76px;object-fit:contain;flex:none;display:block;filter:drop-shadow(0 2px 8px #0009)}
+.site-logo{width:76px;height:76px;object-fit:contain;flex:none;display:block;mix-blend-mode:screen;filter:drop-shadow(0 2px 8px #0009)}
 @media(max-width:600px){.site-logo{width:54px;height:54px}}
